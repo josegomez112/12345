@@ -12,7 +12,10 @@ new gridjs.Grid({
         
         formatter: (cell, row) => {
             const personaID = row.cells[0].data;
-            return gridjs.html(`<a href="./modificardatos.html?parametro=${personaID}">a</a>`);
+            return gridjs.html(`
+                    <a href="./modificardatos.html?parametro=${personaID}">a</a>
+                    <a href="javascript:void(0);" onclick="eliminarPersona(${personaID});">b</a>
+                `);
         }
     }
         ],
@@ -35,3 +38,39 @@ new gridjs.Grid({
                     }
                     }
                 }).render(document.getElementById("wrapper"));
+
+
+
+function eliminarPersona(personaId) {
+
+    const url = `http://localhost:4000/api/eliminarPersonasId/${personaId}` ;
+                    
+    fetch(url)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+
+            }
+                    
+            const contentType = response.headers.get("content-type"); 
+            if (contentType && contentType.includes ("application/json")) {
+                return response.json();
+            } else {
+                console.warn("Respuesta sin JSON. Asumiendo éxito.");
+                return {success: true }; 
+            }
+        })
+        .then(data => {
+            console.log("persona eliminada con exito. respuesta del servidor:", data);
+            alert(`la persona con ID ${personaId} ha sido eliminada.`);
+                window.location.reload();
+
+         })
+         .catch(error => {
+            console.error("hubo un error al eliminar la persona:", error);
+            alert(`error al eliminar: ${error.message}`);
+        
+         });
+}
+                    
+                    

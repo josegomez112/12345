@@ -90,7 +90,34 @@ app.get("/api/usuarios", async (req, res) =>{
   res.status(500).send(err.message);
 }
 })
-  
+
+app.get('/api/eliminarPersonasId/:id', async (req, res) => {
+  try {
+    const personaId = req.params.id;
+
+    await sql.connect(config);
+    console.log(personaId);
+    const result = await sql.query(`delete from personas where PersonaID = ${personaId}`);
+    if (result.rowsAffected && result.rowsAffected[0] > 0) {
+
+      res.json({
+        success: true,
+        message: `persona con ID ${personaId} eliminada correctamente.`,
+        deletedId: personaId
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        message: `no se encontro la persona con ID ${personaId} para eliminar.`
+      });
+    }
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: `error interno del servidor: ${err.menssage}`
+    });
+  }
+});
 
 
 

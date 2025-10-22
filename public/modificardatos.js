@@ -1,9 +1,61 @@
-console.log("llegue a modificar datos");
+document.getElementById('volver').addEventListener('click', function(){
+    window.location.href = './index.html';
 
-const parametros = new URLSearchParams(window.location.search);
+});
 
-const id = parametros.get("parametro")
+const id parametro = new URLSearchParams(window.location.search);
 
-console.log(id);
+const id = parametro.get('parametro');
 
-document.getElementById("apellido").value = hola;
+const url = 'https://localhost:4000/api/personasId'+id;
+
+fetch(url)
+.then(response => {
+    if (!response.ok) {
+        throw new Error(`Error en la red: ${response.statusText}`);
+
+    }
+
+    return response.json();
+})
+
+.then(data => {
+    if (data.length > 0) {
+        const persona = data[0];
+        const PersonaID = persona.PersonaID;
+        const Nombre = persona.Nombre
+        const Apellido =persona.Apellido;
+        const DNI = persona.DNI;
+        const Email = persona.Email;
+        const FechaNacimiento = persona.FechaNacimiento;
+
+        document.getElementById("apellido").value = Apellido ;
+        document.getElementById("nombre").value = Nombre ;
+        document.getElementById("dni").value = DNI ;
+        document.getElementById("email").value = Email ;
+        document.getElementById("fechaNacimiento").value = FechaNacimiento ;
+    
+    } else {
+        console.log("no se encontraron datos de la persoona.");
+    }
+})
+.catch(error => {
+    console.error('hubo un problema con la solicitud fetch:', error);
+});
+
+document.getElementById("grabar").addEventListener("click",async () => {
+    const apellido  = document.getElementById("apellido").value;
+    const nombre = document.getElementById("nombre").value;
+    const dni = document.getElementById("dni").value;
+    const email  = document.getElementById("email").value;
+    const fechaNacimiento = document.getElementById("fechaNacimiento").value;
+})
+
+const data = { 
+    id: id,
+    apellido: apellido,
+    nombre: nombre,
+    dni: dni,
+    email: email,
+    fechaNacimiento: fechaNacimiento,
+}
