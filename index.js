@@ -74,7 +74,7 @@ app.get('/api/personasId/:id', async (req, res) => {
   try {
     const personaId = req.params.id;
     await sql.connect(config);
-    const result = await sql.query(`exec sp_consultarPersona ${personaId} c`);
+    const result = await sql.query(`exec sp_consultarPersona ${personaId}`);
     res.json(result.recordset);
   } catch (err) {
     res.status(500).send(err.message);
@@ -119,7 +119,42 @@ app.get('/api/eliminarPersonasId/:id', async (req, res) => {
   }
 });
 
+app.post('save-Actualizarpersona', async (req, res) => {
+  try{
+    await sql.connect(config);
+    const request = new sql.Request();
 
+    request.input('id', sql.VarChar, id);
+    request.input('apellido', sql.VarChar,apellido );
+    request.input('nombre', sql.VarChar,nombre );
+    request.input('dni', sql.VarChar,dni );
+    request.input('email', sql.VarChar,email );
+    request.input('fechaNacimiento', sql.VarChar,fechaNacimiento );
+
+    const result = await request.query(
+      `update personas
+      set Nombre = @nombre,
+      Apellido = @apellido,
+      DNI = @dni,
+      Email = @email,
+      FechaNacimiento = @fechaNacimiento,
+      where PersonasID =  @id`
+      
+    );
+
+    console.log(result);
+    res.send('datos guardados exitosamente!');
+  } catch (err) {
+      console.error('error al guardar los datos:', err);
+      res.status(500).send('hubo un error al guardar los datos.');
+  } finally {
+        sql.close();
+  }
+    
+  
+
+
+});
 
 
 app.listen(4000, () => console.log('Servidor corriendo en puerto 4000'));

@@ -3,11 +3,12 @@ document.getElementById('volver').addEventListener('click', function(){
 
 });
 
-const id parametro = new URLSearchParams(window.location.search);
+const  parametro = new URLSearchParams(window.location.search);
 
 const id = parametro.get('parametro');
 
-const url = 'https://localhost:4000/api/personasId'+id;
+const url = 'http://localhost:4000/api/personasId/'+id;
+
 
 fetch(url)
 .then(response => {
@@ -49,13 +50,35 @@ document.getElementById("grabar").addEventListener("click",async () => {
     const dni = document.getElementById("dni").value;
     const email  = document.getElementById("email").value;
     const fechaNacimiento = document.getElementById("fechaNacimiento").value;
-})
 
-const data = { 
-    id: id,
-    apellido: apellido,
-    nombre: nombre,
-    dni: dni,
-    email: email,
-    fechaNacimiento: fechaNacimiento,
+    const data = { 
+        id: id,
+        apellido: apellido,
+        nombre: nombre,
+        dni: dni,
+        email: email,
+        fechaNacimiento: fechaNacimiento,
+    };
+
+
+try {
+    const response = await fetch('/save-Actualizarpersona', {
+        method: 'POST',
+        hearders: {
+            'Content-Type' : 'application/json'
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.text();
+    alert(result);
+    console.log(result);
+    window.location.href = './index.html';
+} catch (error) {
+    console.error('Error:',error);
+    alert('hubo un error al actualizar los datos.');
 }
+});
+
+
+
